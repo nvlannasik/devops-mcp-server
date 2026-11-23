@@ -27,11 +27,15 @@ const CR = z.object({
 
 type CrItem = {
   metadata?: { name?: string; namespace?: string; creationTimestamp?: string };
-  status?: { conditions?: Array<{ type?: string; status?: string; message?: string }> };
+  spec?: { suspend?: unknown };
+  status?: { conditions?: Array<{ type?: string; status?: string; message?: string; lastTransitionTime?: string }> };
 };
 
 // exported for unit tests — a compact row per CR so big lists don't flood the context;
-// the Ready condition is the near-universal health signal (Flux, cert-manager, ...)
+// the Ready condition is the near-universal health signal (Flux, cert-manager, ...). `since` is when
+// Ready last changed — "not Ready since 9 Nov" is the difference between a release mid-rollout and
+// one Flux gave up on two weeks ago (2026-11-24) — and `suspended` marks a Flux object someone
+// paused on purpose (`spec.suspend`), present only when true.
 export function compactCustomResources(items: CrItem[]) {
   return items.map((i) => {
     const ready = i.status?.conditions?.find((c) => c.type === "Ready");
@@ -40,6 +44,8 @@ export function compactCustomResources(items: CrItem[]) {
       namespace: i.metadata?.namespace,
       ready: ready?.status,
       message: ready?.message?.slice(0, 200),
+      ...(ready?.lastTransitionTime ? { since: ready.lastTransitionTime } : {}),
+      ...(i.spec?.suspend === true ? { suspended: true } : {}),
       age: i.metadata?.creationTimestamp,
     };
   });
