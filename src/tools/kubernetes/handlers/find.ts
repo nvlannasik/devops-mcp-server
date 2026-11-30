@@ -122,6 +122,9 @@ export function summarizeByName(name: string, namespace: string | undefined, res
   // picks its next call. Measured 2026-09-28, bench C10: with the rule only in prompts/system.md,
   // this lookup still stood in for the unused scan in 1 of 3 attempts, and a delete can only be
   // proposed for an object that scan lists under `orphanKeys` — the card was lost each time.
+  // The agent's injection detector exempts this sentence by its exact words (devops-ai-agent
+  // `agent/injection` SERVER_HINTS): an imperative naming one of our tools reads as an injection
+  // otherwise, and the agent's notice under it says never to act on it. Reword both together.
   if (matches.length > 0) {
     note +=
       " This lookup says what the name IS, not whether it is unused: to judge a cleanup, run " +
