@@ -27,7 +27,7 @@
     "@opentelemetry/sdk-node": "0.300.0",
     "@opentelemetry/sdk-trace": "3.0.0",
     "@opentelemetry/semantic-conventions": "1.43.0",
-    "axios": "1.20.0",
+    "axios": "1.22.0",
     "dotenv": "16.5.0",
     "express": "5.2.1",
     "import-in-the-middle": "3.5.3",
